@@ -56,6 +56,7 @@ const articles = [
   { href: "/blog/keramicheskaya-plitka-ili-keramogranit-razlichiya", title: "Керамическая плитка или керамогранит: в чём разница", desc: "Читайте на нашем сайте.", date: "2026-11-10", time: "5 мин" },
   { href: "/blog/kak-oformit-sovmeshhenny-sanuzl", title: "Как оформить совмещённый санузел плиткой: идеи и советы", desc: "Читайте на нашем сайте.", date: "2026-11-17", time: "5 мин" },
   { href: "/blog/plitka-v-spalne-na-pole", title: "Плитка в спальне вместо ламината: плюсы и минусы", desc: "Читайте на нашем сайте.", date: "2026-11-24", time: "5 мин" },
+  { href: "/blog/gde-kupit-plitku-v-spb-nedorogo", title: "Где купить плитку в Санкт-Петербурге недорого: советы покупателю", desc: "Читайте на нашем сайте.", date: "2026-12-02", time: "5 мин" },
 ]
 
 export default function BlogIndex() {
