@@ -8,8 +8,6 @@ type StroyItem = {
   s: string
   k: string
   g?: string
-  q: number
-  p: number | null
   img?: string
   ph?: string
 }
@@ -18,7 +16,6 @@ type StroyLandingClientProps = { initialItems: StroyItem[] }
 
 export default function StroyLandingClient({ initialItems }: StroyLandingClientProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const formatStock = (value: number) => value.toLocaleString("ru-RU")
 
   useEffect(() => {
     // Load external script with data and logic
@@ -125,27 +122,32 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
       `}</style>
 
       <div className="tf-keramika-landing">
-        <header><div className="wrap"><span className="brand">ТФ Керамика</span><button className="btn" id="hcall" type="button">Заказать звонок</button></div></header>
+        <header><div className="wrap"><span className="brand">Плитки СПб · Строителям</span><button className="btn" id="hcall" type="button">Заказать звонок</button></div></header>
 
         <main className="wrap">
           <div className="hero">
             <h1>Плитка и керамогранит для строителей в Санкт-Петербурге и Ленинградской области</h1>
-            <p>Для строительных бригад и подрядчиков. Склад в Войскорово: цены с НДС, оплата по счёту, самовывоз и доставка. Бесплатно рассчитаем количество плитки для объекта. Цены действуют до 31 октября 2026 года или до окончания остатков.</p>
-            <div className="btns"><a className="btn" href="#prices">Смотреть цены</a><a className="btn alt" id="htg" href="#">Написать в Telegram</a></div>
+            <p>Для строительных бригад и подрядчиков. Рассчитаем объём плитки для объекта, уточним цену и наличие. Оплата по счёту, самовывоз и доставка по согласованию.</p>
+            <div className="btns"><a className="btn" href="#prices">Выбрать плитку для запроса</a><a className="btn alt" id="htg" href="#">Написать в Telegram</a></div>
           </div>
 
           <section id="prices">
-            <h2>Цены и остатки</h2>
+            <h2>Подборка для запроса</h2>
+            <p className="note">
+              Официальный каталог поставщика «Илтима»:{" "}
+              <a href="https://iltima.ru/catalog/keramicheskaya-plitka-spb/">керамическая плитка</a>{" · "}
+              <a href="https://iltima.ru/catalog/keramogranit-spb/">керамогранит</a>.
+            </p>
             <div className="tools">
               <button className="tab" data-cat="all" aria-pressed="true">Всё</button>
               <button className="tab" data-cat="tile" aria-pressed="false">Плитка</button>
               <button className="tab" data-cat="gres" aria-pressed="false">Керамогранит</button>
               <input type="search" id="q" placeholder="Название или размер" aria-label="Поиск по названию или размеру"></input>
-              <select id="sort" aria-label="Сортировка"><option value="stock">Сначала больше остаток</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option></select>
+              <select id="sort" aria-label="Сортировка"><option value="original">Порядок подборки</option><option value="name">По названию</option></select>
             </div>
             <div className="tools" id="chips" role="group" aria-label="Размер"></div>
-            <p className="note">Нажмите на позицию, чтобы открыть карточку. Цены за м², с НДС. В списке остатки от 30 м². Обновлено: <span id="upd"></span>.</p>
-            <p className="note" id="count" aria-live="polite" style={{fontWeight:700, color:'#1f2429'}}>Найдено: 191 позиция</p>
+            <p className="note">Ниже — справочная подборка из прежнего списка. Текущие цены, наличие и принадлежность каждой позиции к каталогу Илтима не подтверждены. Откройте карточку, чтобы уточнить позицию или запросить аналог.</p>
+            <p className="note" id="count" aria-live="polite" style={{fontWeight:700, color:'#1f2429'}}>Показано: {initialItems.length}</p>
             <div className="list" id="list">
               {initialItems.map((item, index) => (
                 <button className="row" data-i={index} key={`${item.n}-${index}`}>
@@ -169,11 +171,8 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
                   <div>
                     <div className="nm">{item.n}</div>
                     <div className="sub">{item.s}{item.b ? `, ${item.b}` : ""}{item.g ? `, ${item.g}` : ""}</div>
-                    <div className="sub">В наличии {formatStock(item.q)} м²</div>
                   </div>
-                  <div className={`price${item.p ? "" : " ask"}`}>
-                    {item.p ? <>{formatStock(item.p)} <small>₽/м²</small></> : "Цена по запросу"}
-                  </div>
+                  <div className="price ask">Цена и наличие по запросу</div>
                 </button>
               ))}
             </div>
@@ -183,10 +182,10 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
           <section>
             <h2>Как мы работаем</h2>
             <dl className="terms">
-              <div><dt>Оплата по счёту</dt><dd>Безналичный расчёт для организаций, цены с НДС.</dd></div>
-              <div><dt>Самовывоз</dt><dd>Забираете со склада в Войскорово в рабочие дни.</dd></div>
+              <div><dt>Оплата по счёту</dt><dd>Безналичный расчёт для организаций. Цену и условия уточним в счёте.</dd></div>
+              <div><dt>Самовывоз</dt><dd>Адрес и время самовывоза подтверждаем при заказе.</dd></div>
               <div><dt>Расчёт количества</dt><dd>Посчитаем нужный объём под ваш объект бесплатно.</dd></div>
-              <div><dt>Фото и сертификаты</dt><dd>Пришлём по любой позиции по запросу.</dd></div>
+              <div><dt>Фото и сертификаты</dt><dd>Уточним, какие фото и документы доступны для выбранной позиции.</dd></div>
             </dl>
           </section>
 
@@ -194,12 +193,12 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
             <h2>Нужна плитка на объект?</h2>
             <div className="contact">
               <div>
-                <p>Назовите объём, подберём, зарезервируем и выставим счёт.</p>
+                <p>Назовите объём. Подберём плитку, уточним наличие и условия заказа.</p>
                 <p><button className="btn" id="ccall" type="button">Заказать звонок</button></p>
                 <p><a className="btn alt" id="ctg" href="#">Написать в Telegram</a></p>
               </div>
               <div>
-                <p><strong>Наш склад</strong></p>
+                <p><strong>Самовывоз по согласованию</strong></p>
                 <p>Телефон: <a id="phone" href="tel:+79052050900">+7 905 205-09-00</a></p>
                 <p id="addr">Ленинградская область, Тосненский район, Тельмановское городское поселение, посёлок Войскорово, 14В</p>
                 <p id="hrs">Пн–Пт, с 08:00 до 18:00</p>
@@ -209,7 +208,7 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
           </section>
         </main>
 
-        <footer className="wrap">ООО «ТФ Керамика». Цены и наличие актуальны на дату обновления, остатки по позициям уточняйте у менеджера.</footer>
+        <footer className="wrap">Плитки СПб. Перед заказом уточняйте цену, наличие и условия доставки.</footer>
 
         <dialog id="cb" aria-labelledby="cbt"><button className="x" id="cbx" aria-label="Закрыть">×</button>
           <div className="dbody"><h3 id="cbt">Заказать звонок</h3>
@@ -232,7 +231,7 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
           <div className="dbody">
             <h3 id="dt"></h3><div className="sub" id="dbrand"></div>
             <dl className="spec" id="dspec"></dl>
-            <div className="price" style={{display:'inline-block'}} id="dprice"></div>
+            <div className="price ask" style={{display:'inline-block'}} id="dprice">Цена и наличие по запросу</div>
             <label className="qty">Сколько нужно, м² (по желанию)<input type="number" id="dqty" min="1" step="any" inputMode="decimal" placeholder="например, 100"></input></label>
             <div className="dact"><button className="btn" id="dcall" type="button">Заказать звонок</button><a className="btn alt" id="dtg" href="#" target="_blank" rel="noopener">Написать в Telegram</a><button className="btn alt" id="dcopy" type="button">Скопировать запрос</button></div>
             <p className="hint">В Telegram откроется готовое сообщение с названием, размером и количеством.</p>

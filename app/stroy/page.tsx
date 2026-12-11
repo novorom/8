@@ -3,40 +3,32 @@ import StroyLandingClient from "./stroy-landing-client"
 import stroyItemsData from "./items-data.json"
 
 export const metadata: Metadata = {
-  title: "Плитка и керамогранит для строителей в СПб — ТФ Керамика",
-  description: "Плитка и керамогранит для строительных бригад в Санкт-Петербурге и Ленинградской области. Склад в Войскорово, цены с НДС, оплата по счёту, самовывоз и доставка. Бесплатно рассчитаем количество.",
+  title: "Плитка и керамогранит для строителей в СПб — Плитки СПб",
+  description: "Плитка и керамогранит для строительных бригад в Санкт-Петербурге и Ленинградской области. Подберём плитку для объекта, уточним цену и наличие. Оплата по счёту, самовывоз и доставка по согласованию.",
   alternates: {
     canonical: "https://plitki-spb.ru/stroy",
   },
   openGraph: {
-    title: "Плитка и керамогранит для строителей в СПб — ТФ Керамика",
-    description: "191 позиция плитки и керамогранита в наличии на складе в Войскорово. Цены с НДС, расчёт для организаций, самовывоз и доставка по Санкт-Петербургу и Ленинградской области.",
+    title: "Плитка и керамогранит для строителей в СПб — Плитки СПб",
+    description: "Подбор плитки и керамогранита для организаций в Санкт-Петербурге и Ленинградской области. Цена и наличие по запросу.",
     url: "https://plitki-spb.ru/stroy",
-    siteName: "ТФ Керамика",
+    siteName: "Плитки СПб",
     locale: "ru_RU",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "Плитка и керамогранит для строителей в СПб — ТФ Керамика",
-    description: "191 позиция в наличии. Склад в Войскорово, цены с НДС, самовывоз и доставка по СПб и Ленинградской области.",
+    title: "Плитка и керамогранит для строителей в СПб — Плитки СПб",
+    description: "Плитка и керамогранит для подрядчиков. Уточним цену, наличие, самовывоз и доставку.",
   },
 }
 
 export default function StroyPage() {
-  const products = stroyItemsData as Array<{
-    t: string
-    b?: string
-    n: string
-    s: string
-    k: string
-    g?: string
-    q: number
-    p: number | null
-    img?: string
-    ph?: string
-  }>
-  const itemPayload = JSON.stringify(stroyItemsData).replace(/</g, "\\u003c")
+  // Historical data is not a current supplier price list.
+  const products = stroyItemsData.map(({ t, b, n, s, k, g, img, ph }) =>
+    ({ t, b, n, s, k, g, img, ph }),
+  )
+  const itemPayload = JSON.stringify(products).replace(/</g, "\\u003c")
 
   return (
     <>
