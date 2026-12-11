@@ -8,6 +8,8 @@ type StroyItem = {
   s: string
   k: string
   g?: string
+  a?: string
+  url: string
   img?: string
   ph?: string
 }
@@ -142,19 +144,19 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
               <button className="tab" data-cat="all" aria-pressed="true">Всё</button>
               <button className="tab" data-cat="tile" aria-pressed="false">Плитка</button>
               <button className="tab" data-cat="gres" aria-pressed="false">Керамогранит</button>
-              <input type="search" id="q" placeholder="Название или размер" aria-label="Поиск по названию или размеру"></input>
+              <input type="search" id="q" placeholder="Название, размер или артикул" aria-label="Поиск по названию, размеру или артикулу"></input>
               <select id="sort" aria-label="Сортировка"><option value="original">Порядок подборки</option><option value="name">По названию</option></select>
             </div>
             <div className="tools" id="chips" role="group" aria-label="Размер"></div>
-            <p className="note">Ниже — справочная подборка из прежнего списка. Текущие цены, наличие и принадлежность каждой позиции к каталогу Илтима не подтверждены. Откройте карточку, чтобы уточнить позицию или запросить аналог.</p>
+            <p className="note">Подборка из официального каталога «Илтима». Остатки у поставщика датированы 1 октября 2026 года. Откройте карточку, чтобы посмотреть источник и запросить актуальные цену и наличие.</p>
             <p className="note" id="count" aria-live="polite" style={{fontWeight:700, color:'#1f2429'}}>Показано: {initialItems.length}</p>
             <div className="list" id="list">
               {initialItems.map((item, index) => (
                 <button className="row" data-i={index} key={`${item.n}-${index}`}>
                   <div className="sw">
                     {item.img && <img
-                      src={item.ph || item.img}
-                      data-fb={item.img}
+                      src={item.img}
+                      data-fb={item.ph}
                       alt={item.n}
                       title="Увеличить"
                       loading={index < 8 ? "eager" : "lazy"}
@@ -164,13 +166,18 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
                         const image = event.currentTarget
                         const fallback = image.dataset.fb
                         if (fallback && !image.src.includes(fallback)) image.src = fallback
-                        else image.style.display = "none"
+                        else {
+                          image.style.display = "none"
+                          image.nextElementSibling?.removeAttribute("hidden")
+                        }
                       }}
                     />}
+                    <span className="sub" hidden={Boolean(item.img)}>Фото по запросу</span>
                   </div>
                   <div>
                     <div className="nm">{item.n}</div>
                     <div className="sub">{item.s}{item.b ? `, ${item.b}` : ""}{item.g ? `, ${item.g}` : ""}</div>
+                    {item.a && <div className="sub">Артикул: {item.a}</div>}
                   </div>
                   <div className="price ask">Цена и наличие по запросу</div>
                 </button>
@@ -231,6 +238,7 @@ export default function StroyLandingClient({ initialItems }: StroyLandingClientP
           <div className="dbody">
             <h3 id="dt"></h3><div className="sub" id="dbrand"></div>
             <dl className="spec" id="dspec"></dl>
+            <p><a id="dsource" target="_blank" rel="noopener noreferrer">Карточка у поставщика «Илтима»</a></p>
             <div className="price ask" style={{display:'inline-block'}} id="dprice">Цена и наличие по запросу</div>
             <label className="qty">Сколько нужно, м² (по желанию)<input type="number" id="dqty" min="1" step="any" inputMode="decimal" placeholder="например, 100"></input></label>
             <div className="dact"><button className="btn" id="dcall" type="button">Заказать звонок</button><a className="btn alt" id="dtg" href="#" target="_blank" rel="noopener">Написать в Telegram</a><button className="btn alt" id="dcopy" type="button">Скопировать запрос</button></div>

@@ -10,13 +10,12 @@ $('#phone').href=tel;$('#phone').textContent=CFG.phone;
 $('#addr').textContent=CFG.address;$('#hrs').textContent=CFG.hours;
 $('#map').href='https://yandex.ru/maps/?text='+encodeURIComponent(CFG.address);
 
-const COL=[['бел','#eeeeea'],['беж','#d9c7a5'],['песоч','#dccbb0'],['графит','#4a4f54'],['перец','#b9b9b6'],['сер','#9ea3a6'],['чер','#2b2e31'],['чёр','#2b2e31'],['корич','#8a6a4f'],['терракот','#b5654a'],['гол','#9cc3dc'],['син','#4a6fa5'],['navy','#4a6fa5'],['бирюз','#6fc1c0'],['зел','#7fae7a'],['салат','#a9c97a'],['жел','#e6c84a'],['жёл','#e6c84a'],['оранж','#e69a4a'],['красн','#c0504a'],['роз','#e5a9b5'],['лил','#b9a0d0'],['фиол','#8b6bb0']];
-const col=n=>{n=n.toLowerCase();for(const[k,v]of COL)if(n.includes(k))return v;return'#cfcac0'};
-
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function swatch(it,big){
- if(it.img) return '<img src="'+(it.ph||it.img)+'" data-fb="'+it.img+'" alt="'+it.n+'" title="Увеличить" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0){this.src=this.dataset.fb}else{this.style.display=\'none\'}">';
- const m=it.s.match(/(\d+)\s*×\s*(\d+)/), w=+m[1], h=+m[2], k=(big?120:30)/Math.max(w,h);
- return '<div style="width:100%;height:100%;background-color:'+col(it.n)+';background-image:linear-gradient(90deg,rgba(255,255,255,.7) 2px,transparent 2px),linear-gradient(0deg,rgba(255,255,255,.7) 2px,transparent 2px);background-size:'+Math.max(w*k,6).toFixed(1)+'px '+Math.max(h*k,6).toFixed(1)+'px"></div>';
+ const placeholder='<span class="sub"'+(it.img?' hidden':'')+'>Фото по запросу</span>';
+ if(!it.img)return placeholder;
+ const src=big?(it.ph||it.img):it.img, fallback=big?it.img:(it.ph||it.img);
+ return '<img src="'+esc(src)+'" data-fb="'+esc(fallback)+'" alt="'+esc(it.n)+'" title="Увеличить" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\'}else{this.style.display=\'none\';this.nextElementSibling.hidden=false}">'+placeholder;
 }
 const sub=it=>it.s+(it.b?', '+it.b:'')+(it.g?', '+it.g:'');
 const availabilityLabel='Цена и наличие по запросу';
@@ -30,7 +29,7 @@ let cat='all', sel=new Set(), shown=40;
 $('#chips').innerHTML=TOP.map(k=>'<button class="chip" data-k="'+k+'" aria-pressed="false">'+k+'</button>').join('')+(hasOther?'<button class="chip" data-k="other" aria-pressed="false">Другие размеры</button>':'');
 function ok(it){
  const q=$('#q').value.trim().toLowerCase();
- return (cat==='all'||it.t===cat)&&(!sel.size||sel.has(it.k)||(sel.has('other')&&!TOP.includes(it.k)))&&(it.n+' '+it.s+' '+it.b).toLowerCase().includes(q);
+ return (cat==='all'||it.t===cat)&&(!sel.size||sel.has(it.k)||(sel.has('other')&&!TOP.includes(it.k)))&&[it.n,it.s,it.b,it.a].filter(Boolean).join(' ').toLowerCase().includes(q);
 }
 function render(){
  let rows=ITEMS.map((it,i)=>({it,i})).filter(({it})=>ok(it));
@@ -40,7 +39,7 @@ function render(){
  const w=(m10===1&&m100!==11)?'позиция':(m10>=2&&m10<=4&&(m100<10||m100>=20))?'позиции':'позиций';
  $('#count').textContent='Найдено: '+n+' '+w;
  $('#list').innerHTML=rows.length?rows.slice(0,shown).map(({it,i})=>
-  '<button class="row" data-i="'+i+'"><div class="sw">'+swatch(it,false)+'</div><div><div class="nm">'+it.n+'</div><div class="sub">'+sub(it)+'</div></div><div class="price ask">'+availabilityLabel+'</div></button>').join('')
+  '<button class="row" data-i="'+i+'"><div class="sw">'+swatch(it,false)+'</div><div><div class="nm">'+esc(it.n)+'</div><div class="sub">'+esc(sub(it))+'</div>'+(it.a?'<div class="sub">Артикул: '+esc(it.a)+'</div>':'')+'</div><div class="price ask">'+availabilityLabel+'</div></button>').join('')
   :'<div class="empty">Ничего не найдено. Позвоните, подберём аналог.</div>';
  const left=rows.length-shown;$('#up').hidden=!(rows.length>40&&left<=0);$('#more').hidden=left<=0;$('#more').textContent='Показать ещё ('+Math.min(40,Math.max(left,0))+')';
 }
@@ -55,6 +54,7 @@ let cur=null;
 function msg(it,q){
  let t='Здравствуйте! Интересует: '+it.n+', '+it.s+(it.b?', '+it.b:'')+(it.g?', '+it.g:'')+'.';
  if(q>0)t+=' Нужное количество: '+q+' м².';
+ if(it.a)t+=' Артикул: '+it.a+'.';
  t+=' Подскажите, пожалуйста, актуальную цену и наличие.';
  return t+' Счёт на организацию, самовывоз или доставка.';
 }
@@ -79,9 +79,10 @@ $('#lbx').onclick=()=>$('#lb').close();
 $('#lb').onclick=e=>{if(e.target!==$('#lbi'))$('#lb').close()};
 $('#dsw').onclick=()=>{if(cur&&cur.img)openLb(cur)};
 $('#list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const it=ITEMS[+r.dataset.i];
- if(it.img&&e.target.closest('.sw')){openLb(it);return}
+ if(it.img&&e.target.closest('img')&&e.target.closest('.sw')){openLb(it);return}
  $('#dsw').innerHTML=swatch(it,true);$('#dt').textContent=it.n;$('#dbrand').textContent=it.b;
- $('#dspec').innerHTML='<dt>Размер</dt><dd>'+it.s+'</dd>'+(it.g?'<dt>Сорт</dt><dd>'+it.g+'</dd>':'');
+ $('#dspec').innerHTML='<dt>Размер</dt><dd>'+esc(it.s)+'</dd>'+(it.g?'<dt>Сорт</dt><dd>'+esc(it.g)+'</dd>':'')+(it.a?'<dt>Артикул</dt><dd>'+esc(it.a)+'</dd>':'');
+ $('#dsource').href=it.url;
  $('#dprice').textContent=availabilityLabel;
  cur=it;$('#dqty').value='';upd();
  $('#dlg').showModal()};

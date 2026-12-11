@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import StroyLandingClient from "./stroy-landing-client"
-import stroyItemsData from "./items-data.json"
+import sourceItems from "./iltima-snapshot.json"
 
 export const metadata: Metadata = {
   title: "Плитка и керамогранит для строителей в СПб — Плитки СПб",
@@ -24,9 +24,9 @@ export const metadata: Metadata = {
 }
 
 export default function StroyPage() {
-  // Historical data is not a current supplier price list.
-  const products = stroyItemsData.map(({ t, b, n, s, k, g, img, ph }) =>
-    ({ t, b, n, s, k, g, img, ph }),
+  // Whitelist verified supplier identifiers and photos, never the October prices or stock.
+  const products = sourceItems.map(({ t, b, n, s, k, g, a, url, img, ph }) =>
+    ({ t, b, n, s, k, g, a, url, img, ph }),
   )
   const itemPayload = JSON.stringify(products).replace(/</g, "\\u003c")
 
